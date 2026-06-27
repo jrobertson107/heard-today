@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual env / uv
+.venv/
+.python-version
+
+# Tooling caches
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Runtime artefacts — generated, never committed
+/var/
+*.db
+*.sqlite
+*.sqlite3
+posters/*.png
+!posters/.gitkeep
+
+# Debug audio captures (only ever written when debugging is enabled)
+*.wav
+
+# OS
+.DS_Store

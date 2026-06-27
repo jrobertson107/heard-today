@@ -1,0 +1,113 @@
+[project]
+name = "heard-today"
+version = "0.1.0"
+description = "A living piece of art that quietly reflects the birds visiting our garden."
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+license = { text = "MIT" }
+authors = [{ name = "James Robertson" }]
+
+# Runtime dependencies are intentionally minimal and grouped by concern via
+# optional extras so that a development machine (Mac) need not install the
+# Raspberry Pi / BirdNET stack. The core package renders posters with nothing
+# but Pillow + Jinja2 + Playwright.
+dependencies = [
+    "jinja2>=3.1",
+    "pillow>=10.0",
+    "platformdirs>=4.0",
+    "typer>=0.12",
+]
+
+[project.optional-dependencies]
+# Headless HTML/CSS rendering. Kept optional so unit tests for the pure
+# composer can run without a browser engine.
+render = ["playwright>=1.44"]
+
+# Local bird recognition. Heavy (TensorFlow Lite); only needed on the Pi.
+audio = ["birdnetlib>=0.17", "sounddevice>=0.4"]
+
+# The physical e-ink panel driver. Pi-only; never installed on a Mac.
+eink = ["inky>=1.5"]
+
+dev = [
+    "mypy>=1.10",
+    "ruff>=0.5",
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "types-pillow",
+]
+
+[project.scripts]
+heard = "heard_today.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/heard_today"]
+
+# ---------------------------------------------------------------------------
+# Tooling
+# ---------------------------------------------------------------------------
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+# A deliberately broad, opinionated rule set: this project values clarity and
+# maintainability over cleverness.
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # isort
+    "N",        # pep8-naming
+    "UP",       # pyupgrade
+    "B",        # bugbear
+    "C4",       # comprehensions
+    "SIM",      # simplify
+    "RUF",      # ruff-specific
+    "ANN",      # type annotations
+    "D",        # docstrings
+    "BLE",      # blind-except (we suppress deliberately, with rationale)
+    "DTZ",      # naive datetimes (we want tz-aware everywhere)
+]
+ignore = [
+    "D203",     # one-blank-line-before-class (conflicts with D211)
+    "D213",     # multi-line-summary-second-line (conflicts with D212)
+    "D105",     # docstring in magic method — the class docstring covers these
+    "D107",     # docstring in __init__ — documented at class level instead
+    "ANN401",   # allow `Any` where it is genuinely warranted
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D", "ANN"]
+# Dev scripts: data tables and prints are fine; not part of the shipped library.
+"scripts/*" = ["D103", "E501", "T201"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unreachable = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+disallow_any_generics = true
+files = ["src", "tests"]
+
+# Optional, hardware-bound dependencies are not installed on a dev machine.
+[[tool.mypy.overrides]]
+module = ["birdnetlib.*", "sounddevice.*", "inky.*", "playwright.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.coverage.run]
+source = ["heard_today"]
+branch = true

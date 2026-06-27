@@ -1,0 +1,22 @@
+# systemd unit for the hourly poster refresh / display (Raspberry Pi).
+#
+# Install:
+#   sudo cp scripts/heard-display.service /etc/systemd/system/
+#   sudo systemctl enable --now heard-display
+#
+# Adjust User, WorkingDirectory, and the venv path to match your install.
+
+[Unit]
+Description=Heard Today — hourly poster refresh and e-ink display
+After=network-online.target
+
+[Service]
+Type=simple
+User=heard
+WorkingDirectory=/home/heard/heard-today
+ExecStart=/home/heard/heard-today/.venv/bin/heard run --eink
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

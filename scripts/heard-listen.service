@@ -1,0 +1,23 @@
+# systemd unit for the continuous detection listener (Raspberry Pi).
+#
+# Install:
+#   sudo cp scripts/heard-listen.service /etc/systemd/system/
+#   sudo systemctl enable --now heard-listen
+#
+# Adjust User, WorkingDirectory, and the venv path to match your install.
+
+[Unit]
+Description=Heard Today — bird detection listener
+After=sound.target network-online.target
+
+[Service]
+Type=simple
+User=heard
+WorkingDirectory=/home/heard/heard-today
+ExecStart=/home/heard/heard-today/.venv/bin/heard listen
+Restart=always
+RestartSec=5
+# The frame should run untouched for years; restart on any failure.
+
+[Install]
+WantedBy=multi-user.target

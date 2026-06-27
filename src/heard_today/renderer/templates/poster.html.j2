@@ -1,0 +1,162 @@
+{#
+  The poster template — an editorial wildlife print.
+
+  Three fixed areas, exactly as the brief's poster layout:
+    1. Masthead:  "HEARD" / "Today"
+    2. Plate:     the organic illustration composition
+    3. Caption:   the species list (names only, never numbers)
+
+  Everything is laid out in normalised terms and the page is sized to the exact
+  output pixels, so the same markup renders identically at preview size and at
+  full A3. All assets are embedded as data URIs by the renderer before this
+  template is filled, so the page is fully self-contained and renders offline.
+#}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  /* Fonts are embedded as @font-face data URIs by the renderer. */
+  {{ font_faces }}
+
+  :root {
+    --paper: {{ background_hex }};
+    --ink: #2b2622;
+    --ink-soft: #6f675e;
+    --hairline: #cfc7b8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: {{ width_px }}px;
+    height: {{ height_px }}px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Caption", Georgia, "Times New Roman", serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .poster {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    /* Generous, asymmetric margins read as "framed print", not "screen". */
+    grid-template-rows: 16% 1fr 18%;
+    padding: 6% 7%;
+    gap: 1.5%;
+  }
+
+  /* --- Masthead ------------------------------------------------------- */
+  .masthead { text-align: center; }
+
+  .masthead .eyebrow {
+    font-family: "Caption", serif;
+    text-transform: uppercase;
+    letter-spacing: 0.42em;
+    font-size: {{ scale(20) }}px;
+    color: var(--ink-soft);
+    /* Compensate for letter-spacing pushing the word right of centre. */
+    text-indent: 0.42em;
+  }
+
+  .masthead .title {
+    font-family: "Title", Georgia, serif;
+    font-style: italic;
+    font-size: {{ scale(96) }}px;
+    line-height: 1.0;
+    margin-top: {{ scale(6) }}px;
+  }
+
+  .masthead .rule {
+    width: {{ scale(70) }}px;
+    height: 1px;
+    background: var(--hairline);
+    margin: {{ scale(18) }}px auto 0;
+  }
+
+  /* --- Plate (the composition) --------------------------------------- */
+  .plate {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .bird {
+    position: absolute;
+    /* Positioned by its centre; translate(-50%, -50%) does the centring. */
+    transform-origin: center;
+    /* Drawn at full opacity — the art carries the piece. */
+    image-rendering: auto;
+  }
+
+  /* --- Caption (species list) ---------------------------------------- */
+  .caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    justify-content: center;
+    gap: {{ scale(8) }}px {{ scale(28) }}px;
+    padding-top: {{ scale(10) }}px;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .caption .name {
+    font-variant: small-caps;
+    text-transform: lowercase;
+    letter-spacing: 0.16em;
+    font-size: {{ scale(26) }}px;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  /* When nothing has been heard yet, the plate rests in quiet emptiness. */
+  .quiet {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-style: italic;
+    color: var(--ink-soft);
+    font-size: {{ scale(30) }}px;
+    letter-spacing: 0.08em;
+  }
+</style>
+</head>
+<body>
+  <div class="poster">
+
+    <header class="masthead">
+      <div class="eyebrow">Heard</div>
+      <div class="title">Today</div>
+      <div class="rule"></div>
+    </header>
+
+    <main class="plate">
+      {% for bird in birds %}
+      <img
+        class="bird"
+        src="{{ bird.data_uri }}"
+        style="
+          left: {{ bird.left_pct }}%;
+          top: {{ bird.top_pct }}%;
+          width: {{ bird.width_pct }}%;
+          z-index: {{ bird.z }};
+          transform: translate(-50%, -50%){% if bird.flip %} scaleX(-1){% endif %};
+        " />
+      {% endfor %}
+      {% if not birds %}
+      <div class="quiet">the garden is quiet</div>
+      {% endif %}
+    </main>
+
+    <footer class="caption">
+      {% for name in caption %}
+      <span class="name">{{ name }}</span>
+      {% endfor %}
+    </footer>
+
+  </div>
+</body>
+</html>
