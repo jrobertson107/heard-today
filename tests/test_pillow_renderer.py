@@ -15,9 +15,8 @@ from PIL import Image
 from heard_today.assets import AssetLibrary
 from heard_today.composer import OrganicComposer
 from heard_today.config import CompositionConfig, RenderConfig
-from heard_today.renderer import PillowRenderer
-
 from heard_today.domain import SpeciesTally
+from heard_today.renderer import PillowRenderer
 
 from .conftest import make_tally
 

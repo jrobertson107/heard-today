@@ -116,6 +116,11 @@ class Paths:
         """
         return self.posters_dir / "current.png"
 
+    @property
+    def served_poster(self) -> Path:
+        """The poster the local web viewer serves (the prototyping display)."""
+        return self.posters_dir / "served.png"
+
 
 @dataclass(frozen=True, slots=True)
 class Settings:

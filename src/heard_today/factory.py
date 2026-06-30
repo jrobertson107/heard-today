@@ -60,6 +60,13 @@ def build_preview_display(settings: Settings) -> Display:
     )
 
 
+def build_web_display(settings: Settings) -> Display:
+    """Create the local web-viewer display (prototyping)."""
+    from .display.web import WebDisplay
+
+    return WebDisplay(served_poster=settings.paths.served_poster)
+
+
 def build_eink_display(settings: Settings) -> Display:
     """Create the physical e-ink display (Pi only)."""
     # Import the submodule directly (not via the package's lazy __getattr__) so
