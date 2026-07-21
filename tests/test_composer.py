@@ -121,6 +121,28 @@ def test_empty_tallies_yields_empty_composition(
     assert composition.species_caption == ()
 
 
+def test_all_placements_have_positive_z(
+    library: AssetLibrary, composition_config: CompositionConfig
+) -> None:
+    # A negative z-index renders an image behind the poster background and makes
+    # it disappear — guard against regressing that.
+    tallies = [
+        tally("Cyanistes caeruleus", "Blue Tit", 10),
+        tally("Erithacus rubecula", "European Robin", 9),
+        tally("Turdus merula", "Common Blackbird", 8),
+        tally("Parus major", "Great Tit", 7),
+        tally("Fringilla coelebs", "Common Chaffinch", 6),
+        tally("Carduelis carduelis", "European Goldfinch", 5),
+        tally("Prunella modularis", "Dunnock", 4),
+        tally("Troglodytes troglodytes", "Eurasian Wren", 3),
+        tally("Sitta europaea", "Eurasian Nuthatch", 2),
+    ]
+    composition = _composer(library, composition_config).compose(tallies)
+
+    assert len(composition.placements) == 9
+    assert all(p.z > 0 for p in composition.placements)
+
+
 def test_placements_stay_within_canvas(
     library: AssetLibrary, composition_config: CompositionConfig
 ) -> None:

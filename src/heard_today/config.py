@@ -40,10 +40,11 @@ class AudioConfig:
     min_confidence: float = 0.7
     """Detections below this confidence are discarded, never stored."""
 
-    latitude: float | None = None
-    longitude: float | None = None
-    """Optional location, used by BirdNET to weight plausible species. Kept
-    optional and coarse; precise location never leaves the device anyway."""
+    latitude: float | None = 51.615
+    longitude: float | None = -0.135
+    """Garden location (default: N11, North London), used by BirdNET to weight
+    plausible species and cut exotic false positives. Coarse by nature, and it
+    never leaves the device. Override with HEARD_LAT / HEARD_LON."""
 
     retain_audio_for_debug: bool = False
     """When False (the default) no raw audio is ever written to disk."""
@@ -156,6 +157,8 @@ def load_settings() -> Settings:
 
     audio = AudioConfig(
         min_confidence=float(os.environ.get("HEARD_MIN_CONFIDENCE", "0.7")),
+        latitude=float(os.environ.get("HEARD_LAT", "51.615")),
+        longitude=float(os.environ.get("HEARD_LON", "-0.135")),
         retain_audio_for_debug=os.environ.get("HEARD_RETAIN_AUDIO", "") == "1",
     )
 

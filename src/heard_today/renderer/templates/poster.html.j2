@@ -41,10 +41,14 @@
     width: 100%;
     height: 100%;
     display: grid;
-    /* Generous, asymmetric margins read as "framed print", not "screen". */
-    grid-template-rows: 16% 1fr 18%;
-    padding: 6% 7%;
-    gap: 1.5%;
+    /* Generous, asymmetric margins read as "framed print", not "screen".
+       The masthead holds the large date; the plate (middle) gets the lion's
+       share so the composition can breathe; the caption is a vertical footer
+       list. Rows must leave the plate a tall canvas — see the composer, which
+       spreads birds across the full [0,1] plate. */
+    grid-template-rows: 17% 1fr 20%;
+    padding: 5% 7%;
+    gap: 1%;
   }
 
   /* --- Masthead ------------------------------------------------------- */
@@ -54,7 +58,7 @@
     font-family: "Caption", "Helvetica Neue", Arial, sans-serif;
     text-transform: uppercase;
     letter-spacing: 0.42em;
-    font-size: {{ scale(18) }}px;
+    font-size: {{ scale(36) }}px;
     color: var(--ink-soft);
     /* Compensate for letter-spacing pushing the word right of centre. */
     text-indent: 0.42em;
@@ -66,9 +70,9 @@
     /* Instrument Serif is a light display serif — let it be itself. No
        text-stroke (it muddied the thin strokes and read as blurry); presence
        comes from size instead. */
-    font-size: {{ scale(124) }}px;
+    font-size: {{ scale(248) }}px;
     line-height: 1.0;
-    margin-top: {{ scale(2) }}px;
+    margin-top: {{ scale(4) }}px;
   }
 
   /* --- Plate (the composition) --------------------------------------- */
@@ -87,13 +91,14 @@
   }
 
   /* --- Caption (species list) ---------------------------------------- */
+  /* A vertical list, one bird per line, centred in the footer. */
   .caption {
     display: flex;
-    flex-wrap: wrap;
-    align-content: flex-start;
-    justify-content: center;
-    gap: {{ scale(6) }}px {{ scale(20) }}px;
-    padding-top: {{ scale(10) }}px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: {{ scale(6) }}px;
+    padding-top: {{ scale(6) }}px;
   }
 
   .caption .name {
@@ -101,6 +106,7 @@
     /* Names arrive already sentence-cased; keep their capitals as-is. */
     letter-spacing: 0.04em;
     font-size: {{ scale(19) }}px;
+    line-height: 1.25;
     color: var(--ink-soft);
     white-space: nowrap;
   }

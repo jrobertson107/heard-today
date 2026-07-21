@@ -26,10 +26,10 @@ from .text import to_sentence_case
 # Layout proportions, mirroring the HTML template's three areas so the two
 # renderers agree on where things sit.
 _MARGIN_X = 0.07
-_MARGIN_TOP = 0.06
-_MASTHEAD_H = 0.16
-_CAPTION_H = 0.18
-_GAP = 0.015
+_MARGIN_TOP = 0.05
+_MASTHEAD_H = 0.17
+_CAPTION_H = 0.20
+_GAP = 0.01
 
 
 class PillowRenderer:
@@ -115,8 +115,8 @@ class PillowRenderer:
         eyebrow_y = int((_MARGIN_TOP + 0.01) * h)
         title_y = int((_MARGIN_TOP + 0.04) * h)
 
-        eyebrow_font = self._font("caption.ttf", int(0.014 * h))
-        title_font = self._font("title.ttf", int(0.075 * h))
+        eyebrow_font = self._font("caption.ttf", int(0.028 * h))
+        title_font = self._font("title.ttf", int(0.15 * h))
 
         self._centered_tracked(draw, "HEARD", cx, eyebrow_y, eyebrow_font, soft, tracking=0.42)
         # The masthead shows today's date (day + month), not "Today".
@@ -135,13 +135,11 @@ class PillowRenderer:
         cx = w // 2
         top = int((1 - _CAPTION_H + 0.02) * h)
 
-        # Names in sentence case, matching the HTML renderer.
-        names = tuple(to_sentence_case(n) for n in composition.species_caption)
-        line_h = int(0.022 * h)
-        max_width = int((1 - 2 * _MARGIN_X) * w)
+        # Names in sentence case, one per line (vertical list).
+        line_h = int(0.024 * h)
         y = top
-        for line in self._wrap_names(names, font, max_width, draw):
-            draw.text((cx, y), line, font=font, fill=soft, anchor="ma")
+        for name in composition.species_caption:
+            draw.text((cx, y), to_sentence_case(name), font=font, fill=soft, anchor="ma")
             y += line_h
 
     def _draw_quiet(self, canvas: Image.Image, plate: tuple[int, int, int, int]) -> None:
@@ -206,26 +204,3 @@ class PillowRenderer:
         for ch, cw in zip(text, widths, strict=True):
             draw.text((x, y), ch, font=font, fill=fill)
             x += cw + space
-
-    @staticmethod
-    def _wrap_names(
-        names: tuple[str, ...],
-        font: ImageFont.FreeTypeFont | ImageFont.ImageFont,
-        max_width: int,
-        draw: ImageDraw.ImageDraw,
-    ) -> list[str]:
-        """Greedily wrap species names into centred lines separated by spacing."""
-        sep = "     "
-        lines: list[str] = []
-        current = ""
-        for name in names:
-            candidate = name if not current else f"{current}{sep}{name}"
-            if draw.textlength(candidate, font=font) <= max_width:
-                current = candidate
-            else:
-                if current:
-                    lines.append(current)
-                current = name
-        if current:
-            lines.append(current)
-        return lines
