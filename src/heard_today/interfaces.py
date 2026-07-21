@@ -16,7 +16,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Protocol, runtime_checkable
 
-from .domain import Composition, Detection, SpeciesTally
+from .domain import Composition, Detection, RecordedDetection, SpeciesTally
 
 
 @runtime_checkable
@@ -49,9 +49,19 @@ class DetectionStore(Protocol):
         """Aggregate detections from the last `window_hours` by species.
 
         Returns one tally per species heard in the window, sorted most-heard
-        first. An empty list means nothing has been heard (e.g. just after the
-        midnight reset).
+        first. Dismissed detections are excluded. An empty list means nothing
+        has been heard (e.g. just after the midnight reset).
         """
+        ...
+
+    def recent(
+        self, *, limit: int = 50, window_hours: int | None = 24
+    ) -> list[RecordedDetection]:
+        """Return recent detections (newest first) for review, with their ids."""
+        ...
+
+    def set_dismissed(self, detection_id: int, *, dismissed: bool) -> bool:
+        """Mark a detection wrong, or restore it. Returns whether a row changed."""
         ...
 
 

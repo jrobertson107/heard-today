@@ -131,13 +131,20 @@ def serve(
     """Serve the current poster as an auto-refreshing local web page.
 
     Run this alongside `heard run --web`. Open http://localhost:<port>/ on this
-    Mac, or http://<your-mac-ip>:<port>/ on a phone on the same network.
+    Mac, or http://<your-mac-ip>:<port>/ on a phone on the same network. A
+    detection-review page is served at /review, where you can mark a detection
+    as wrong ("not this bird") so it never appears on the poster.
     """
     _configure_logging(verbose)
     settings = load_settings()
     from .display.web import serve as serve_posters
 
-    serve_posters(settings.paths.served_poster, host=host, port=port)
+    serve_posters(
+        settings.paths.served_poster,
+        host=host,
+        port=port,
+        store=factory.build_store(settings),
+    )
 
 
 @app.command()

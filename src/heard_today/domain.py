@@ -76,6 +76,21 @@ class Detection:
 
 
 @dataclass(frozen=True, slots=True)
+class RecordedDetection:
+    """A detection as it exists in the store: a `Detection` plus its identity.
+
+    Carries the database id (so a specific detection can be reviewed and marked
+    wrong) and whether it has been dismissed. Dismissed detections are kept for
+    the record but excluded from the poster — the owner's correction, honoured
+    quietly.
+    """
+
+    id: int
+    detection: Detection
+    dismissed: bool
+
+
+@dataclass(frozen=True, slots=True)
 class SpeciesTally:
     """How often a single species was heard within the observation window.
 

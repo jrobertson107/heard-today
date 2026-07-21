@@ -64,6 +64,47 @@ def test_empty_store_returns_no_tallies(store: SqliteDetectionStore) -> None:
     assert store.tallies_within(window_hours=24) == []
 
 
+def test_dismissed_detections_excluded_from_tallies(store: SqliteDetectionStore) -> None:
+    store.record(_det("Robin", ago_hours=1))
+    store.record(_det("Herring Gull", ago_hours=1))
+    store.record(_det("Herring Gull", ago_hours=1))
+
+    # Find the gull detections and dismiss them.
+    recent = store.recent(limit=10)
+    gull_ids = [r.id for r in recent if r.detection.species.common_name == "Herring Gull"]
+    assert len(gull_ids) == 2
+    for gid in gull_ids:
+        assert store.set_dismissed(gid, dismissed=True) is True
+
+    tallies = store.tallies_within(window_hours=24)
+    assert [t.species.common_name for t in tallies] == ["Robin"]
+
+
+def test_dismiss_and_restore_roundtrip(store: SqliteDetectionStore) -> None:
+    store.record(_det("Robin", ago_hours=1))
+    (row,) = store.recent(limit=10)
+    assert row.dismissed is False
+
+    store.set_dismissed(row.id, dismissed=True)
+    assert store.recent(limit=10)[0].dismissed is True
+    assert store.tallies_within(window_hours=24) == []
+
+    store.set_dismissed(row.id, dismissed=False)
+    assert store.recent(limit=10)[0].dismissed is False
+    assert [t.species.common_name for t in store.tallies_within(window_hours=24)] == ["Robin"]
+
+
+def test_set_dismissed_unknown_id_returns_false(store: SqliteDetectionStore) -> None:
+    assert store.set_dismissed(9999, dismissed=True) is False
+
+
+def test_recent_returns_newest_first(store: SqliteDetectionStore) -> None:
+    store.record(_det("Robin", ago_hours=3))
+    store.record(_det("Blue Tit", ago_hours=1))
+    names = [r.detection.species.common_name for r in store.recent(limit=10)]
+    assert names == ["Blue Tit", "Robin"]
+
+
 def test_purge_removes_old_rows(store: SqliteDetectionStore) -> None:
     store.record(_det("Robin", ago_hours=1))
     store.record(_det("Blackbird", ago_hours=24 * 40))

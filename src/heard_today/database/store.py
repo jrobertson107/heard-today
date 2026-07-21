@@ -20,7 +20,7 @@ from contextlib import closing, contextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from ..domain import Detection, Species, SpeciesTally
+from ..domain import Detection, RecordedDetection, Species, SpeciesTally
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS detections (
@@ -28,7 +28,10 @@ CREATE TABLE IF NOT EXISTS detections (
     scientific_name  TEXT    NOT NULL,
     common_name      TEXT    NOT NULL,
     confidence       REAL    NOT NULL,
-    detected_at_utc  TEXT    NOT NULL  -- ISO-8601, UTC
+    detected_at_utc  TEXT    NOT NULL,  -- ISO-8601, UTC
+    -- 0 = counted; 1 = the owner marked it wrong ("that wasn't that bird").
+    -- Kept for the record but excluded from the poster.
+    dismissed        INTEGER NOT NULL DEFAULT 0
 );
 
 -- The hourly refresh only ever queries by recency, so index the timestamp.
@@ -64,6 +67,20 @@ class SqliteDetectionStore:
     def _initialise(self) -> None:
         with self._connect() as conn:
             conn.executescript(_SCHEMA)
+            self._migrate(conn)
+
+    @staticmethod
+    def _migrate(conn: sqlite3.Connection) -> None:
+        """Apply forward-only migrations to an existing database.
+
+        Adding the `dismissed` column to databases created before per-detection
+        review existed. Safe to run every startup — it checks before altering.
+        """
+        columns = {row[1] for row in conn.execute("PRAGMA table_info(detections)")}
+        if "dismissed" not in columns:
+            conn.execute(
+                "ALTER TABLE detections ADD COLUMN dismissed INTEGER NOT NULL DEFAULT 0"
+            )
 
     def record(self, detection: Detection) -> None:
         """Persist a single confirmed detection."""
@@ -98,6 +115,7 @@ class SqliteDetectionStore:
                        COUNT(*) AS heard_count
                 FROM detections
                 WHERE detected_at_utc >= ?
+                  AND dismissed = 0          -- owner-corrected rows never count
                 GROUP BY scientific_name, common_name
                 ORDER BY heard_count DESC, common_name ASC
                 """,
@@ -113,6 +131,59 @@ class SqliteDetectionStore:
                 )
                 for row in cur.fetchall()
             ]
+
+    def recent(self, *, limit: int = 50, window_hours: int | None = 24) -> list[RecordedDetection]:
+        """Return recent detections (newest first) for review.
+
+        Includes both counted and dismissed rows so the owner can see what has
+        been corrected and undo it. `window_hours` bounds how far back to look
+        (None = no bound); `limit` caps the count.
+        """
+        clauses = []
+        params: list[object] = []
+        if window_hours is not None:
+            clauses.append("detected_at_utc >= ?")
+            params.append((datetime.now(UTC) - timedelta(hours=window_hours)).isoformat())
+        where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        params.append(limit)
+
+        with self._connect() as conn, closing(conn.cursor()) as cur:
+            cur.execute(
+                f"""
+                SELECT id, scientific_name, common_name, confidence,
+                       detected_at_utc, dismissed
+                FROM detections
+                {where}
+                ORDER BY detected_at_utc DESC
+                LIMIT ?
+                """,
+                params,
+            )
+            return [
+                RecordedDetection(
+                    id=int(row[0]),
+                    detection=Detection(
+                        species=Species(scientific_name=row[1], common_name=row[2]),
+                        confidence=float(row[3]),
+                        detected_at=datetime.fromisoformat(row[4]),
+                    ),
+                    dismissed=bool(row[5]),
+                )
+                for row in cur.fetchall()
+            ]
+
+    def set_dismissed(self, detection_id: int, *, dismissed: bool) -> bool:
+        """Mark a detection wrong (dismissed=True) or restore it. Returns success.
+
+        Dismissing is the owner's "no, that wasn't that bird" — the row stays
+        for the record but never reaches the poster again.
+        """
+        with self._connect() as conn, closing(conn.cursor()) as cur:
+            cur.execute(
+                "UPDATE detections SET dismissed = ? WHERE id = ?",
+                (1 if dismissed else 0, detection_id),
+            )
+            return cur.rowcount > 0
 
     def purge_older_than(self, *, days: int) -> int:
         """Delete detections older than `days`. Returns rows removed.
