@@ -31,6 +31,16 @@ _KNOWN: dict[str, tuple[str, str]] = {
     "dunnock.png": ("Prunella modularis", "Dunnock"),
     "wren.png": ("Troglodytes troglodytes", "Eurasian Wren"),
     "nuthatch.png": ("Sitta europaea", "Eurasian Nuthatch"),
+    # Added: common North London garden birds (scientific names match BirdNET).
+    "common_wood_pigeon.png": ("Columba palumbus", "Common Wood-Pigeon"),
+    "eurasian_magpie.png": ("Pica pica", "Eurasian Magpie"),
+    "carrion_crow.png": ("Corvus corone", "Carrion Crow"),
+    "eurasian_jackdaw.png": ("Corvus monedula", "Eurasian Jackdaw"),
+    "european_greenfinch.png": ("Chloris chloris", "European Greenfinch"),
+    "european_starling.png": ("Sturnus vulgaris", "European Starling"),
+    "great_spotted_woodpecker.png": ("Dendrocopos major", "Great Spotted Woodpecker"),
+    "house_sparrow.png": ("Passer domesticus", "House Sparrow"),
+    "rose_ringed_parakeet.png": ("Psittacula krameri", "Rose-ringed Parakeet"),
 }
 
 

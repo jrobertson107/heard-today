@@ -13,10 +13,22 @@
       "aspect_ratio": 1.1448
     },
     {
+      "scientific_name": "Corvus corone",
+      "common_name": "Carrion Crow",
+      "image": "carrion_crow.png",
+      "aspect_ratio": 1.1913
+    },
+    {
       "scientific_name": "Fringilla coelebs",
       "common_name": "Common Chaffinch",
       "image": "chaffinch.png",
       "aspect_ratio": 0.9458
+    },
+    {
+      "scientific_name": "Columba palumbus",
+      "common_name": "Common Wood-Pigeon",
+      "image": "common_wood_pigeon.png",
+      "aspect_ratio": 0.971
     },
     {
       "scientific_name": "Prunella modularis",
@@ -25,16 +37,52 @@
       "aspect_ratio": 1.0151
     },
     {
+      "scientific_name": "Corvus monedula",
+      "common_name": "Eurasian Jackdaw",
+      "image": "eurasian_jackdaw.png",
+      "aspect_ratio": 1.178
+    },
+    {
+      "scientific_name": "Pica pica",
+      "common_name": "Eurasian Magpie",
+      "image": "eurasian_magpie.png",
+      "aspect_ratio": 1.0933
+    },
+    {
+      "scientific_name": "Chloris chloris",
+      "common_name": "European Greenfinch",
+      "image": "european_greenfinch.png",
+      "aspect_ratio": 1.1059
+    },
+    {
+      "scientific_name": "Sturnus vulgaris",
+      "common_name": "European Starling",
+      "image": "european_starling.png",
+      "aspect_ratio": 1.1655
+    },
+    {
       "scientific_name": "Carduelis carduelis",
       "common_name": "European Goldfinch",
       "image": "goldfinch.png",
       "aspect_ratio": 0.9533
     },
     {
+      "scientific_name": "Dendrocopos major",
+      "common_name": "Great Spotted Woodpecker",
+      "image": "great_spotted_woodpecker.png",
+      "aspect_ratio": 1.0363
+    },
+    {
       "scientific_name": "Parus major",
       "common_name": "Great Tit",
       "image": "great_tit.png",
       "aspect_ratio": 0.9962
+    },
+    {
+      "scientific_name": "Passer domesticus",
+      "common_name": "House Sparrow",
+      "image": "house_sparrow.png",
+      "aspect_ratio": 1.2325
     },
     {
       "scientific_name": "Aegithalos caudatus",
@@ -53,6 +101,12 @@
       "common_name": "European Robin",
       "image": "robin.png",
       "aspect_ratio": 0.9361
+    },
+    {
+      "scientific_name": "Psittacula krameri",
+      "common_name": "Rose-ringed Parakeet",
+      "image": "rose_ringed_parakeet.png",
+      "aspect_ratio": 1.0124
     },
     {
       "scientific_name": "Troglodytes troglodytes",

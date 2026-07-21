@@ -26,7 +26,7 @@ from .text import to_sentence_case
 # Layout proportions, mirroring the HTML template's three areas so the two
 # renderers agree on where things sit.
 _MARGIN_X = 0.07
-_MARGIN_TOP = 0.05
+_MARGIN_TOP = 0.10
 _MASTHEAD_H = 0.17
 _CAPTION_H = 0.20
 _GAP = 0.01
