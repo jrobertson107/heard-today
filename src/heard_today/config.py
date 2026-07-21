@@ -66,6 +66,10 @@ class CompositionConfig:
     """Seed for the deterministic placement jitter. The same detections always
     produce the same poster; changing the seed reshuffles the art direction."""
 
+    birds_face_right: bool = True
+    """Which way the illustrations naturally face. The composer mirrors birds so
+    they look *into* the composition; set this to match how the art is drawn."""
+
 
 @dataclass(frozen=True, slots=True)
 class RenderConfig:

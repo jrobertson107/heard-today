@@ -4,13 +4,13 @@
       "scientific_name": "Turdus merula",
       "common_name": "Common Blackbird",
       "image": "blackbird.png",
-      "aspect_ratio": 1.3238
+      "aspect_ratio": 1.2468
     },
     {
       "scientific_name": "Cyanistes caeruleus",
       "common_name": "Blue Tit",
       "image": "blue_tit.png",
-      "aspect_ratio": 1.3238
+      "aspect_ratio": 1.1448
     },
     {
       "scientific_name": "Fringilla coelebs",
@@ -34,7 +34,7 @@
       "scientific_name": "Parus major",
       "common_name": "Great Tit",
       "image": "great_tit.png",
-      "aspect_ratio": 1.3238
+      "aspect_ratio": 0.9962
     },
     {
       "scientific_name": "Aegithalos caudatus",
@@ -46,7 +46,7 @@
       "scientific_name": "Sitta europaea",
       "common_name": "Eurasian Nuthatch",
       "image": "nuthatch.png",
-      "aspect_ratio": 1.3238
+      "aspect_ratio": 1.3119
     },
     {
       "scientific_name": "Erithacus rubecula",

@@ -63,13 +63,12 @@
   .masthead .title {
     font-family: "Title", Georgia, serif;
     font-style: italic;
-    /* Instrument Serif ships a single weight; a hairline text-stroke in the
-       ink colour gives it the "bold italic" presence without distortion. */
-    font-weight: 700;
-    -webkit-text-stroke: {{ scale(0.6) }}px var(--ink);
-    font-size: {{ scale(104) }}px;
+    /* Instrument Serif is a light display serif — let it be itself. No
+       text-stroke (it muddied the thin strokes and read as blurry); presence
+       comes from size instead. */
+    font-size: {{ scale(124) }}px;
     line-height: 1.0;
-    margin-top: {{ scale(4) }}px;
+    margin-top: {{ scale(2) }}px;
   }
 
   /* --- Plate (the composition) --------------------------------------- */

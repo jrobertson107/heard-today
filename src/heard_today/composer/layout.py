@@ -123,10 +123,7 @@ class OrganicComposer:
                     # Larger, more prominent birds draw last (in front). Within
                     # a band, earlier rank sits in front.
                     z=self._z_for(prominence, rank),
-                    # Mirror roughly half the non-hero birds so they face into
-                    # the composition rather than all the same way.
-                    flip_horizontal=(prominence is not Prominence.HERO)
-                    and rng.random() < 0.5,
+                    flip_horizontal=self._should_flip(prominence, x),
                 )
             )
         return placements
@@ -138,6 +135,21 @@ class OrganicComposer:
         if rank <= 3:
             return Prominence.PRIMARY
         return Prominence.ACCENT
+
+    def _should_flip(self, prominence: Prominence, x: float) -> bool:
+        """Whether to mirror a bird so it faces *into* the composition.
+
+        Illustrations are drawn facing one consistent direction (right, by
+        convention — see CompositionConfig.birds_face_right). A bird on the
+        right half should be mirrored to look back toward the centre, so the
+        flock's gazes converge rather than all pointing the same way. The hero
+        keeps its natural orientation as the anchor of the piece.
+        """
+        if prominence is Prominence.HERO:
+            return False
+        on_right_half = x > 0.5
+        # Face-right art: flip when on the right half so it looks left (inward).
+        return on_right_half if self._config.birds_face_right else not on_right_half
 
     def _anchor_for(
         self, prominence: Prominence, rank: int, rng: random.Random
