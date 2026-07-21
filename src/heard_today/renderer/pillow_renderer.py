@@ -13,6 +13,7 @@ geometry, however, is identical because both renderers consume the same
 
 from __future__ import annotations
 
+from datetime import datetime
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -37,11 +38,16 @@ class PillowRenderer:
         self._library = library
         self._config = config
         self._fonts_dir = fonts_dir
+        # Set per-render from the composition's generation time.
+        self._title_date: datetime
 
     def render(self, composition: Composition, *, output: Path) -> Path:
         """Render `composition` to `output` (PNG) and return the path."""
         w, h = self._config.width_px, self._config.height_px
         canvas = Image.new("RGBA", (w, h), self._paper_rgba())
+
+        # The masthead date is taken from the composition's generation time.
+        self._title_date = composition.generated_at
 
         plate = self._plate_box(w, h)
         self._draw_birds(canvas, composition, plate)
@@ -109,43 +115,31 @@ class PillowRenderer:
         title_y = int((_MARGIN_TOP + 0.04) * h)
 
         eyebrow_font = self._font("caption.ttf", int(0.014 * h))
-        title_font = self._font("title.ttf", int(0.07 * h))
+        title_font = self._font("title.ttf", int(0.075 * h))
 
         self._centered_tracked(draw, "HEARD", cx, eyebrow_y, eyebrow_font, soft, tracking=0.42)
-        draw.text((cx, title_y), "Today", font=title_font, fill=ink, anchor="ma")
-
-        # Hairline rule under the title.
-        rule_y = int((_MARGIN_TOP + 0.13) * h)
-        rule_half = int(0.025 * w)
-        draw.line(
-            [(cx - rule_half, rule_y), (cx + rule_half, rule_y)],
-            fill=(207, 199, 184, 255),
-            width=max(1, int(0.001 * h)),
-        )
+        # The masthead shows today's date (day + month), not "Today".
+        date_text = f"{self._title_date.day} {self._title_date:%B}"
+        draw.text((cx, title_y), date_text, font=title_font, fill=ink, anchor="ma")
+        # (No keyline under the title — removed for a cleaner masthead.)
 
     def _draw_caption(
         self, draw: ImageDraw.ImageDraw, composition: Composition, w: int, h: int
     ) -> None:
         if not composition.species_caption:
             return
-        ink = (43, 38, 34, 255)
-        font = self._font("caption.ttf", int(0.018 * h))
+        # Subtler than before: smaller, in the soft ink so it recedes.
+        soft = (111, 103, 94, 255)
+        font = self._font("caption.ttf", int(0.013 * h))
         cx = w // 2
-        top = int((1 - _CAPTION_H + 0.01) * h)
-
-        # Separating hairline above the caption.
-        draw.line(
-            [(int(_MARGIN_X * w), top), (int((1 - _MARGIN_X) * w), top)],
-            fill=(207, 199, 184, 255),
-            width=max(1, int(0.0008 * h)),
-        )
+        top = int((1 - _CAPTION_H + 0.02) * h)
 
         # Lay species names out across centred lines, wrapping as needed.
-        line_h = int(0.03 * h)
+        line_h = int(0.022 * h)
         max_width = int((1 - 2 * _MARGIN_X) * w)
-        y = top + int(0.02 * h)
+        y = top
         for line in self._wrap_names(composition.species_caption, font, max_width, draw):
-            draw.text((cx, y), line, font=font, fill=ink, anchor="ma")
+            draw.text((cx, y), line, font=font, fill=soft, anchor="ma")
             y += line_h
 
     def _draw_quiet(self, canvas: Image.Image, plate: tuple[int, int, int, int]) -> None:
@@ -164,10 +158,20 @@ class PillowRenderer:
         return (r, g, b, 255)
 
     def _font(self, filename: str, size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-        """Load a project font if present, else fall back to Pillow's default."""
-        path = self._fonts_dir / filename
-        if path.exists():
-            return ImageFont.truetype(str(path), size)
+        """Load a project font if present, else fall back to Pillow's default.
+
+        Prefers a generic ``title.ttf`` / ``caption.ttf`` if provided, then the
+        shipped Instrument Serif faces, then a system serif.
+        """
+        fallback = {
+            "title.ttf": "InstrumentSerif-Italic.ttf",
+            "caption.ttf": "InstrumentSerif-Regular.ttf",
+        }.get(filename)
+        for candidate in (filename, fallback):
+            if candidate:
+                path = self._fonts_dir / candidate
+                if path.exists():
+                    return ImageFont.truetype(str(path), size)
         try:
             # A common system serif gives a far better default than Pillow's
             # bitmap font; harmless if absent.

@@ -24,9 +24,19 @@ def build_store(settings: Settings) -> DetectionStore:
 
 
 def build_composer(settings: Settings) -> Composer:
-    """Create the layout engine, wired to the illustration library."""
+    """Create the layout engine, wired to the illustration library.
+
+    The composition is stamped in the configured local timezone so the masthead
+    date reflects the day being summarised (not UTC).
+    """
+    from datetime import datetime
+
     library = AssetLibrary(settings.paths.assets_dir)
-    return OrganicComposer(library, settings.composition)
+    return OrganicComposer(
+        library,
+        settings.composition,
+        clock=lambda: datetime.now(settings.timezone),
+    )
 
 
 def build_renderer(settings: Settings) -> Renderer:

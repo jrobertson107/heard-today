@@ -36,6 +36,21 @@ class Species:
         if not self.common_name.strip():
             raise ValueError("common_name must not be empty")
 
+    @property
+    def is_bird(self) -> bool:
+        """Whether this is a real bird species rather than a background sound.
+
+        BirdNET's classifier also emits non-bird classes — "Human vocal",
+        "Engine", "Fireworks", "Siren", "Dog", "Gun" — which must never reach
+        the poster. Every genuine species has a two-word Latin binomial
+        (genus + species), whereas the non-bird classes use the same plain
+        label for both names (e.g. scientific and common are both "Engine").
+        We treat "scientific name is a multi-word binomial that differs from the
+        common name" as the mark of a real species.
+        """
+        sci = self.scientific_name.strip()
+        return len(sci.split()) >= 2 and sci.lower() != self.common_name.strip().lower()
+
 
 @dataclass(frozen=True, slots=True)
 class Detection:

@@ -78,14 +78,18 @@ class OrganicComposer:
         """Produce a deterministic composition from ranked species tallies.
 
         `tallies` are expected most-heard first (as the store returns them).
-        Species without an illustration are skipped so the artwork never shows a
-        gap; the caption, however, lists every heard species we can name.
+        Non-bird sounds (traffic, voices, fireworks) are dropped entirely — the
+        object only ever speaks of birds. Species without an illustration are
+        then skipped from the artwork so it never shows a gap; the caption
+        lists every bird we can name.
         """
-        depictable = [t for t in tallies if self._library.has(t.species)]
+        birds = [t for t in tallies if t.species.is_bird]
+
+        depictable = [t for t in birds if self._library.has(t.species)]
         depictable = depictable[: self._config.max_visible_species]
 
         placements = self._place(depictable)
-        caption = self._caption(tallies)
+        caption = self._caption(birds)
 
         return Composition(
             placements=tuple(placements),

@@ -2,9 +2,9 @@
   The poster template — an editorial wildlife print.
 
   Three fixed areas, exactly as the brief's poster layout:
-    1. Masthead:  "HEARD" / "Today"
+    1. Masthead:  "HEARD" / today's date (day + month)
     2. Plate:     the organic illustration composition
-    3. Caption:   the species list (names only, never numbers)
+    3. Caption:   the species list (bird names only, never numbers)
 
   Everything is laid out in normalised terms and the page is sized to the exact
   output pixels, so the same markup renders identically at preview size and at
@@ -63,16 +63,13 @@
   .masthead .title {
     font-family: "Title", Georgia, serif;
     font-style: italic;
-    font-size: {{ scale(96) }}px;
+    /* Instrument Serif ships a single weight; a hairline text-stroke in the
+       ink colour gives it the "bold italic" presence without distortion. */
+    font-weight: 700;
+    -webkit-text-stroke: {{ scale(0.6) }}px var(--ink);
+    font-size: {{ scale(104) }}px;
     line-height: 1.0;
-    margin-top: {{ scale(6) }}px;
-  }
-
-  .masthead .rule {
-    width: {{ scale(70) }}px;
-    height: 1px;
-    background: var(--hairline);
-    margin: {{ scale(18) }}px auto 0;
+    margin-top: {{ scale(4) }}px;
   }
 
   /* --- Plate (the composition) --------------------------------------- */
@@ -96,17 +93,16 @@
     flex-wrap: wrap;
     align-content: flex-start;
     justify-content: center;
-    gap: {{ scale(8) }}px {{ scale(28) }}px;
+    gap: {{ scale(6) }}px {{ scale(20) }}px;
     padding-top: {{ scale(10) }}px;
-    border-top: 1px solid var(--hairline);
   }
 
   .caption .name {
     font-variant: small-caps;
     text-transform: lowercase;
-    letter-spacing: 0.16em;
-    font-size: {{ scale(26) }}px;
-    color: var(--ink);
+    letter-spacing: 0.14em;
+    font-size: {{ scale(18) }}px;
+    color: var(--ink-soft);
     white-space: nowrap;
   }
 
@@ -129,8 +125,7 @@
 
     <header class="masthead">
       <div class="eyebrow">Heard</div>
-      <div class="title">Today</div>
-      <div class="rule"></div>
+      <div class="title">{{ title_date }}</div>
     </header>
 
     <main class="plate">

@@ -69,9 +69,23 @@ class PosterHtmlBuilder:
             height_px=self._config.height_px,
             background_hex=self._config.background_hex,
             font_faces=self._font_faces(),
+            title_date=self._title_date(composition),
             birds=self._bird_views(composition),
             caption=composition.species_caption,
         )
+
+    @staticmethod
+    def _title_date(composition: Composition) -> str:
+        """The masthead date, e.g. "21 July".
+
+        Day and month only — the poster resets daily, so the year would just be
+        clutter, in keeping with the "minimal data" ethos. Taken from the
+        composition's generation time, rendered in the local timezone it was
+        stamped with, so the printed date matches the day being summarised.
+        """
+        stamped = composition.generated_at
+        # Strip a leading zero from the day for an editorial "21 July", not "21".
+        return f"{stamped.day} {stamped:%B}"
 
     # -- internals ---------------------------------------------------------
 
@@ -105,19 +119,28 @@ class PosterHtmlBuilder:
     def _font_faces(self) -> str:
         """Build @font-face rules for the title and caption faces, if present.
 
-        Fonts are optional: if the files are absent (e.g. a fresh checkout
-        before fonts are added) the template falls back to system serifs, so the
-        poster still renders. Drop the named files into ``fonts/`` to upgrade
-        the typography.
+        The masthead date uses Instrument Serif Italic; the eyebrow and caption
+        use Instrument Serif Regular, so the whole print reads as one typeface.
+        A generic ``title.ttf`` / ``caption.ttf`` is honoured too, if present, so
+        the typography can be swapped without code changes. Fonts are optional:
+        if none are found the template falls back to system serifs and the
+        poster still renders.
         """
+        # (css family, [candidate filenames in preference order])
+        wanted = (
+            ("Title", ["title.ttf", "InstrumentSerif-Italic.ttf"]),
+            ("Caption", ["caption.ttf", "InstrumentSerif-Regular.ttf"]),
+        )
         faces: list[str] = []
-        for family, filename in (("Title", "title.ttf"), ("Caption", "caption.ttf")):
-            path = self._fonts_dir / filename
-            if path.exists():
-                faces.append(
-                    f"@font-face {{ font-family: '{family}'; "
-                    f"src: url('{_to_data_uri(path)}'); }}"
-                )
+        for family, candidates in wanted:
+            for filename in candidates:
+                path = self._fonts_dir / filename
+                if path.exists():
+                    faces.append(
+                        f"@font-face {{ font-family: '{family}'; "
+                        f"src: url('{_to_data_uri(path)}'); }}"
+                    )
+                    break
         return "\n".join(faces)
 
 

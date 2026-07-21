@@ -35,9 +35,9 @@ def test_builds_self_contained_html_with_caption(library: AssetLibrary) -> None:
 
     html = _builder(library).build(composition)
 
-    # Fixed masthead present.
+    # Masthead: fixed eyebrow + today's date (day + month) from generated_at.
     assert "Heard" in html
-    assert "Today" in html
+    assert "27 June" in html
     # Caption present.
     assert "European Robin" in html
     # Image inlined as a data URI -> fully offline / self-contained.

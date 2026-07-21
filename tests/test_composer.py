@@ -96,6 +96,23 @@ def test_undepictable_species_skipped_from_art(
     assert "Blue Tit" in names_in_art
 
 
+def test_non_bird_sounds_excluded_from_caption_and_art(
+    library: AssetLibrary, composition_config: CompositionConfig
+) -> None:
+    # BirdNET emits non-bird classes whose scientific == common name.
+    tallies = [
+        SpeciesTally(Species("Human vocal", "Human vocal"), 255),
+        SpeciesTally(Species("Engine", "Engine"), 10),
+        SpeciesTally(Species("Fireworks", "Fireworks"), 5),
+        tally("Erithacus rubecula", "European Robin", 3),
+    ]
+    composition = _composer(library, composition_config).compose(tallies)
+
+    assert composition.species_caption == ("European Robin",)
+    art_names = {p.species.common_name for p in composition.placements}
+    assert art_names == {"European Robin"}
+
+
 def test_empty_tallies_yields_empty_composition(
     library: AssetLibrary, composition_config: CompositionConfig
 ) -> None:

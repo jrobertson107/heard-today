@@ -9,6 +9,17 @@ import pytest
 from heard_today.domain import Detection, Placement, Prominence, Species, SpeciesTally
 
 
+def test_is_bird_distinguishes_species_from_background_sounds() -> None:
+    # Real species: two-word binomial differing from the common name.
+    assert Species("Erithacus rubecula", "European Robin").is_bird
+    assert Species("Cyanistes caeruleus", "Blue Tit").is_bird
+    # BirdNET non-bird classes: scientific == common, single word.
+    assert not Species("Human vocal", "Human vocal").is_bird
+    assert not Species("Engine", "Engine").is_bird
+    assert not Species("Fireworks", "Fireworks").is_bird
+    assert not Species("Siren", "Siren").is_bird
+
+
 def test_species_rejects_blank_names() -> None:
     with pytest.raises(ValueError):
         Species("", "Robin")
