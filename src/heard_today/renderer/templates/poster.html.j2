@@ -33,7 +33,7 @@
     height: {{ height_px }}px;
     background: var(--paper);
     color: var(--ink);
-    font-family: "Caption", Georgia, "Times New Roman", serif;
+    font-family: "Caption", "Helvetica Neue", Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -51,10 +51,10 @@
   .masthead { text-align: center; }
 
   .masthead .eyebrow {
-    font-family: "Caption", serif;
+    font-family: "Caption", "Helvetica Neue", Arial, sans-serif;
     text-transform: uppercase;
     letter-spacing: 0.42em;
-    font-size: {{ scale(20) }}px;
+    font-size: {{ scale(18) }}px;
     color: var(--ink-soft);
     /* Compensate for letter-spacing pushing the word right of centre. */
     text-indent: 0.42em;
@@ -97,10 +97,10 @@
   }
 
   .caption .name {
-    font-variant: small-caps;
-    text-transform: lowercase;
-    letter-spacing: 0.14em;
-    font-size: {{ scale(18) }}px;
+    font-family: "Caption", "Helvetica Neue", Arial, sans-serif;
+    /* Names arrive already sentence-cased; keep their capitals as-is. */
+    letter-spacing: 0.04em;
+    font-size: {{ scale(19) }}px;
     color: var(--ink-soft);
     white-space: nowrap;
   }

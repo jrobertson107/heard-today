@@ -24,6 +24,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from ..assets import AssetLibrary
 from ..config import RenderConfig
 from ..domain import Composition
+from .text import to_sentence_case
 
 _TEMPLATE_DIR = Path(__file__).parent / "templates"
 _TEMPLATE_NAME = "poster.html.j2"
@@ -71,7 +72,7 @@ class PosterHtmlBuilder:
             font_faces=self._font_faces(),
             title_date=self._title_date(composition),
             birds=self._bird_views(composition),
-            caption=composition.species_caption,
+            caption=[to_sentence_case(name) for name in composition.species_caption],
         )
 
     @staticmethod
@@ -117,19 +118,19 @@ class PosterHtmlBuilder:
         return views
 
     def _font_faces(self) -> str:
-        """Build @font-face rules for the title and caption faces, if present.
+        """Build @font-face rules for the poster's faces, if present.
 
-        The masthead date uses Instrument Serif Italic; the eyebrow and caption
-        use Instrument Serif Regular, so the whole print reads as one typeface.
-        A generic ``title.ttf`` / ``caption.ttf`` is honoured too, if present, so
-        the typography can be swapped without code changes. Fonts are optional:
-        if none are found the template falls back to system serifs and the
-        poster still renders.
+        The masthead date uses Instrument Serif Italic (a serif "Title" face);
+        the eyebrow and caption use Poppins (a sans "Caption" face). Generic
+        ``title.ttf`` / ``caption.ttf`` files are honoured first, so the
+        typography can be swapped without code changes. Fonts are optional: if
+        none are found the template falls back to system fonts and the poster
+        still renders.
         """
         # (css family, [candidate filenames in preference order])
         wanted = (
             ("Title", ["title.ttf", "InstrumentSerif-Italic.ttf"]),
-            ("Caption", ["caption.ttf", "InstrumentSerif-Regular.ttf"]),
+            ("Caption", ["caption.ttf", "Poppins-Regular.ttf"]),
         )
         faces: list[str] = []
         for family, candidates in wanted:

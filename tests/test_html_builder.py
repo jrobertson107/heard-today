@@ -38,8 +38,8 @@ def test_builds_self_contained_html_with_caption(library: AssetLibrary) -> None:
     # Masthead: fixed eyebrow + today's date (day + month) from generated_at.
     assert "Heard" in html
     assert "27 June" in html
-    # Caption present.
-    assert "European Robin" in html
+    # Caption present, in sentence case.
+    assert "European robin" in html
     # Image inlined as a data URI -> fully offline / self-contained.
     assert "data:image/png;base64," in html
     # No external references.

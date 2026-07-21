@@ -16,19 +16,19 @@
       "scientific_name": "Fringilla coelebs",
       "common_name": "Common Chaffinch",
       "image": "chaffinch.png",
-      "aspect_ratio": 1.3238
+      "aspect_ratio": 0.9458
     },
     {
       "scientific_name": "Prunella modularis",
       "common_name": "Dunnock",
       "image": "dunnock.png",
-      "aspect_ratio": 1.3238
+      "aspect_ratio": 1.0151
     },
     {
       "scientific_name": "Carduelis carduelis",
       "common_name": "European Goldfinch",
       "image": "goldfinch.png",
-      "aspect_ratio": 1.3238
+      "aspect_ratio": 0.9533
     },
     {
       "scientific_name": "Parus major",
@@ -40,7 +40,7 @@
       "scientific_name": "Aegithalos caudatus",
       "common_name": "Long-tailed Tit",
       "image": "long_tailed_tit.png",
-      "aspect_ratio": 1.3238
+      "aspect_ratio": 1.145
     },
     {
       "scientific_name": "Sitta europaea",
@@ -58,7 +58,7 @@
       "scientific_name": "Troglodytes troglodytes",
       "common_name": "Eurasian Wren",
       "image": "wren.png",
-      "aspect_ratio": 1.3238
+      "aspect_ratio": 0.9226
     }
   ]
 }

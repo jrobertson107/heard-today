@@ -21,6 +21,7 @@ from PIL import Image, ImageDraw, ImageFont
 from ..assets import AssetLibrary
 from ..config import RenderConfig
 from ..domain import Composition
+from .text import to_sentence_case
 
 # Layout proportions, mirroring the HTML template's three areas so the two
 # renderers agree on where things sit.
@@ -134,11 +135,12 @@ class PillowRenderer:
         cx = w // 2
         top = int((1 - _CAPTION_H + 0.02) * h)
 
-        # Lay species names out across centred lines, wrapping as needed.
+        # Names in sentence case, matching the HTML renderer.
+        names = tuple(to_sentence_case(n) for n in composition.species_caption)
         line_h = int(0.022 * h)
         max_width = int((1 - 2 * _MARGIN_X) * w)
         y = top
-        for line in self._wrap_names(composition.species_caption, font, max_width, draw):
+        for line in self._wrap_names(names, font, max_width, draw):
             draw.text((cx, y), line, font=font, fill=soft, anchor="ma")
             y += line_h
 
@@ -165,7 +167,7 @@ class PillowRenderer:
         """
         fallback = {
             "title.ttf": "InstrumentSerif-Italic.ttf",
-            "caption.ttf": "InstrumentSerif-Regular.ttf",
+            "caption.ttf": "Poppins-Regular.ttf",
         }.get(filename)
         for candidate in (filename, fallback):
             if candidate:
