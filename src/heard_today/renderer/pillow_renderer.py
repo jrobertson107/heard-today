@@ -112,17 +112,21 @@ class PillowRenderer:
         ink = (43, 38, 34, 255)
         soft = (111, 103, 94, 255)
         cx = w // 2
-        eyebrow_y = int((_MARGIN_TOP + 0.01) * h)
-        title_y = int((_MARGIN_TOP + 0.04) * h)
+        eyebrow_y = int((_MARGIN_TOP + 0.005) * h)
+        title_y = int((_MARGIN_TOP + 0.035) * h)
+        subdate_y = int((_MARGIN_TOP + 0.155) * h)
 
-        eyebrow_font = self._font("caption.ttf", int(0.028 * h))
+        eyebrow_font = self._font("caption.ttf", int(0.022 * h))
         title_font = self._font("title.ttf", int(0.15 * h))
+        subdate_font = self._font("caption.ttf", int(0.022 * h))
 
-        self._centered_tracked(draw, "HEARD", cx, eyebrow_y, eyebrow_font, soft, tracking=0.42)
-        # The masthead shows today's date (day + month), not "Today".
+        self._centered_tracked(
+            draw, "HEARD AT 77 OLLERTON", cx, eyebrow_y, eyebrow_font, soft, tracking=0.28
+        )
+        draw.text((cx, title_y), "Today", font=title_font, fill=ink, anchor="ma")
+        # Today's date (day + month) as a sub-line beneath the title.
         date_text = f"{self._title_date.day} {self._title_date:%B}"
-        draw.text((cx, title_y), date_text, font=title_font, fill=ink, anchor="ma")
-        # (No keyline under the title — removed for a cleaner masthead.)
+        draw.text((cx, subdate_y), date_text, font=subdate_font, fill=soft, anchor="ma")
 
     def _draw_caption(
         self, draw: ImageDraw.ImageDraw, composition: Composition, w: int, h: int

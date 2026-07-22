@@ -59,11 +59,12 @@
   .masthead .eyebrow {
     font-family: "Caption", "Helvetica Neue", Arial, sans-serif;
     text-transform: uppercase;
-    letter-spacing: 0.42em;
-    font-size: {{ scale(36) }}px;
+    /* Less tracking than a single word needs — this line is a short phrase. */
+    letter-spacing: 0.28em;
+    font-size: {{ scale(28) }}px;
     color: var(--ink-soft);
-    /* Compensate for letter-spacing pushing the word right of centre. */
-    text-indent: 0.42em;
+    /* Compensate for letter-spacing pushing the text right of centre. */
+    text-indent: 0.28em;
   }
 
   .masthead .title {
@@ -75,6 +76,14 @@
     font-size: {{ scale(248) }}px;
     line-height: 1.0;
     margin-top: {{ scale(4) }}px;
+  }
+
+  .masthead .subdate {
+    font-family: "Caption", "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: 0.14em;
+    font-size: {{ scale(28) }}px;
+    color: var(--ink-soft);
+    margin-top: {{ scale(10) }}px;
   }
 
   /* --- Plate (the composition) --------------------------------------- */
@@ -131,8 +140,9 @@
   <div class="poster">
 
     <header class="masthead">
-      <div class="eyebrow">Heard</div>
-      <div class="title">{{ title_date }}</div>
+      <div class="eyebrow">Heard at 77 Ollerton</div>
+      <div class="title">Today</div>
+      <div class="subdate">{{ title_date }}</div>
     </header>
 
     <main class="plate">
